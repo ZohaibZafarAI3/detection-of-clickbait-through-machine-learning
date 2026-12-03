@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clickbait Detection System | Phase 1 Prototype</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Application Header & Nav -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-bullhorn"></i></div>
+      <div class="brand-title">Clickbait Detector AI</div>
+      <span class="chip" style="font-size: 0.7rem; padding: 0.2rem 0.6rem; border-color: var(--accent-cyan); color: var(--accent-cyan);">Phase 1</span>
+    </div>
+
+    <nav class="nav-tabs" id="app-nav-tabs" style="display: none;">
+      <button class="tab-btn active" data-tab="detector">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Detector
+      </button>
+      <button class="tab-btn" data-tab="wordcloud">
+        <i class="fa-solid fa-cloud-sun"></i> Word Cloud <small style="opacity:0.7;">(Phase 2)</small>
+      </button>
+      <button class="tab-btn" data-tab="studio">
+        <i class="fa-solid fa-brain"></i> ML Studio <small style="opacity:0.7;">(Phase 2)</small>
+      </button>
+      <button class="tab-btn" data-tab="history">
+        <i class="fa-solid fa-clock-rotate-left"></i> History Log <small style="opacity:0.7;">(Phase 2)</small>
+      </button>
+    </nav>
+
+    <div style="display: flex; align-items: center; gap: 0.5rem; position: relative;">
+      <button class="theme-toggle-btn" id="theme-toggle-btn" title="Switch Light / Dark Theme" style="padding: 0.55rem 0.75rem; border-radius: 50%; min-width: 38px; height: 38px; justify-content: center;">
+        <i class="fa-solid fa-moon" id="theme-btn-icon" style="font-size: 1rem;"></i>
+      </button>
+
+      <div class="user-nav" id="user-nav">
+        <!-- Dynamically populated user avatar & profile dropdown -->
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTHENTICATION LANDING SCREEN (Shown when not logged in) -->
+  <div id="auth-screen" class="auth-landing-screen">
+    <div class="glass-panel auth-landing-card">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div class="brand-icon" style="width: 56px; height: 56px; font-size: 1.75rem; margin: 0 auto 0.75rem auto;">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <h2 style="font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 700;">Clickbait Detector AI</h2>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+          Phase 1 Prototype — Sign in or register to test headline classification.
+        </p>
+      </div>
+
+      <!-- Auth Switcher Tabs -->
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; background: rgba(0,0,0,0.3); padding: 0.25rem; border-radius: var(--radius-md); border: 1px solid var(--bg-card-border);">
+        <button id="tab-auth-login" class="tab-btn active" style="flex: 1; justify-content: center; padding: 0.7rem;"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+        <button id="tab-auth-register" class="tab-btn" style="flex: 1; justify-content: center; padding: 0.7rem;"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+      </div>
+
+      <div id="auth-alert" class="alert-message"></div>
+
+      <!-- Login Form -->
+      <form id="login-form">
+        <div class="form-group">
+          <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+          <input type="email" id="login-email" class="form-input" placeholder="user@example.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required>
+            <button type="button" class="toggle-password-btn" data-target="login-password" title="Show / Hide Password">
+              <i class="fa-solid fa-eye-slash"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.75rem; justify-content: center; font-size: 1rem; padding: 0.85rem;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to System
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" style="display: none;">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user"></i> Full Name</label>
+          <input type="text" id="reg-name" class="form-input" placeholder="Type your name here..." required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+          <input type="email" id="reg-email" class="form-input" placeholder="user@example.com" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock"></i> Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required>
+            <button type="button" class="toggle-password-btn" data-target="reg-password" title="Show / Hide Password">
+              <i class="fa-solid fa-eye-slash"></i>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-shield-halved"></i> Confirm Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="reg-confirm-password" class="form-input" placeholder="••••••••" required>
+            <button type="button" class="toggle-password-btn" data-target="reg-confirm-password" title="Show / Hide Password">
+              <i class="fa-solid fa-eye-slash"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; margin-top: 0.75rem; justify-content: center; font-size: 1rem; padding: 0.85rem;">
+          <i class="fa-solid fa-user-plus"></i> Create New Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <main class="container" id="main-app" style="display: none;">
+
+    <!-- TAB 1: DETECTOR SECTION (Phase 1 Working Core) -->
+    <section id="tab-detector" class="tab-content active">
+      <div class="detector-grid">
+
+        <!-- Input Box Card -->
+        <div class="glass-panel" style="padding: 1.75rem;">
+          <h2 class="section-title">Analyze News Headline</h2>
+          <p class="section-subtitle">Phase 1 supports direct headline text classification. URL webpage analysis is scheduled for Phase 2.</p>
+
+          <!-- Input Mode Switcher -->
+          <div class="mode-switcher" style="display: flex; gap: 0.5rem; margin-bottom: 1.25rem; background: rgba(0,0,0,0.3); padding: 0.25rem; border-radius: var(--radius-md); border: 1px solid var(--bg-card-border);">
+            <button id="mode-text-btn" class="tab-btn active" style="flex: 1; justify-content: center;"><i class="fa-solid fa-align-left"></i> Headline / Text</button>
+            <button id="mode-url-btn" class="tab-btn" style="flex: 1; justify-content: center;"><i class="fa-solid fa-globe"></i> URL Analysis (Phase 2)</button>
+          </div>
+
+          <!-- Mode A: Headline Text Input -->
+          <div id="text-input-box">
+            <textarea id="headline-input" class="input-area" placeholder="e.g. You Won't Believe What Happened Next! or Central Bank Raises Interest Rates By 0.5 Percent..."></textarea>
+
+            <div class="btn-group">
+              <span style="font-size: 0.8rem; color: var(--text-muted);" id="char-count">0 characters</span>
+              <button id="analyze-btn" class="btn-primary">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Analyze Headline
+              </button>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Try sample headlines:</p>
+              <div class="sample-prompts">
+                <span class="chip sample-chip">15 Shocking Facts That Will Change Your Life Forever</span>
+                <span class="chip sample-chip">Central Bank Raises Interest Rates By 0.5 Percent</span>
+                <span class="chip sample-chip">Top 10 Secrets Doctors Don't Want You To Know</span>
+                <span class="chip sample-chip">NASA Launches New Mars Rover Expedition</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mode B: URL Input (Phase 2 Placeholder) -->
+          <div id="url-input-box" style="display: none;">
+            <div style="padding: 2rem 1.25rem; text-align: center; border: 1px dashed var(--bg-card-border); border-radius: var(--radius-md); background: rgba(0,0,0,0.18);">
+              <i class="fa-solid fa-globe" style="font-size: 2.2rem; color: var(--accent-cyan); margin-bottom: 0.75rem;"></i>
+              <h3 style="font-size: 1.05rem; margin-bottom: 0.4rem;">URL Webpage Analysis — Coming Soon (Phase 2)</h3>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 380px; margin: 0 auto;">
+                Automated article scraping and combined headline + body scoring will be integrated in Phase 2. Please use Headline / Text mode for the current demo.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Prediction & XAI Results Card -->
+        <div class="glass-panel result-card" id="result-container" style="display: none;">
+          <div class="prediction-header">
+            <div style="flex: 1; min-width: 0;">
+              <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Headline Prediction Outcome</span>
+              <h3 style="font-size: 1.2rem; margin-top: 0.2rem; line-height: 1.4; word-break: break-word;" id="res-headline-preview">"Headline Text"</h3>
+            </div>
+            <div id="res-badge" class="badge clickbait" style="margin-left: 1rem; align-self: flex-start;">Clickbait</div>
+          </div>
+
+          <!-- Dual Probabilities Breakdown -->
+          <div class="prob-grid">
+            <div class="prob-box">
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--clickbait-red);">
+                <span><i class="fa-solid fa-triangle-exclamation"></i> Clickbait Likelihood</span>
+                <strong id="res-prob-cb-text">0%</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="res-prob-cb-bar" class="progress-bar-fill clickbait" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="prob-box">
+              <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--nonclickbait-green);">
+                <span><i class="fa-solid fa-circle-check"></i> Non-Clickbait Rating</span>
+                <strong id="res-prob-non-cb-text">0%</strong>
+              </div>
+              <div class="progress-bar-bg">
+                <div id="res-prob-non-cb-bar" class="progress-bar-fill non-clickbait" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reasons Why -->
+          <div class="reasons-box" id="res-reasons-container">
+            <div style="font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
+              <i class="fa-solid fa-clipboard-check" style="color: var(--accent-cyan);"></i> Key Classification Factors:
+            </div>
+            <ul class="reasons-list" id="res-reasons-list"></ul>
+          </div>
+
+          <!-- Basic XAI Influential Words -->
+          <div class="xai-box">
+            <div class="xai-title">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fa-solid fa-lightbulb" style="color: #f59e0b;"></i> Key Influential Words (XAI Preview)
+              </div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+              Top words contributing to the TF-IDF + Logistic Regression decision:
+            </p>
+            <div class="word-cloud" id="res-xai-words"></div>
+          </div>
+
+          <!-- Linguistic Signals -->
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--bg-card-border);" id="linguistic-box"></div>
+        </div>
+
+        <!-- Initial Placeholder State -->
+        <div class="glass-panel" id="result-placeholder" style="padding: 3rem 1.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <i class="fa-solid fa-chart-pie" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+          <h3 style="color: var(--text-secondary); font-weight: 600;">No Headline Analyzed Yet</h3>
+          <p style="color: var(--text-muted); font-size: 0.85rem; max-width: 320px; margin-top: 0.5rem;">Enter a news headline on the left and click "Analyze Headline" to view the Phase 1 ML prediction.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: WORD CLOUD (Phase 2 Placeholder) -->
+    <section id="tab-wordcloud" class="tab-content">
+      <div class="glass-panel" style="padding: 3.5rem 2rem; text-align: center; max-width: 720px; margin: 2rem auto;">
+        <div class="brand-icon" style="width: 64px; height: 64px; font-size: 1.8rem; margin: 0 auto 1rem auto;">
+          <i class="fa-solid fa-cloud-sun"></i>
+        </div>
+        <span class="chip" style="border-color: var(--accent-cyan); color: var(--accent-cyan); margin-bottom: 1rem;">Coming Soon — Phase 2</span>
+        <h2 class="section-title" style="margin-top: 0.5rem;">Word Cloud Generator & Visualizer</h2>
+        <p class="section-subtitle" style="max-width: 520px; margin: 0.75rem auto 1.5rem auto;">
+          Interactive corpus frequency analysis comparing Clickbait vs. Non-Clickbait vocabulary is planned for Phase 2 once full dataset analytics endpoints are integrated.
+        </p>
+        <div style="display: inline-flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; font-size: 0.85rem; color: var(--text-secondary);">
+          <span class="chip"><i class="fa-solid fa-hourglass-half"></i> Status: Planned for Phase 2</span>
+          <span class="chip"><i class="fa-solid fa-database"></i> Dataset Ready (CSV)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ML STUDIO (Phase 2 Placeholder) -->
+    <section id="tab-studio" class="tab-content">
+      <div class="glass-panel" style="padding: 3.5rem 2rem; text-align: center; max-width: 720px; margin: 2rem auto;">
+        <div class="brand-icon" style="width: 64px; height: 64px; font-size: 1.8rem; margin: 0 auto 1rem auto;">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <span class="chip" style="border-color: var(--accent-purple); color: var(--accent-purple); margin-bottom: 1rem;">Coming Soon — Phase 2</span>
+        <h2 class="section-title" style="margin-top: 0.5rem;">ML Studio & Adaptive Retraining</h2>
+        <p class="section-subtitle" style="max-width: 520px; margin: 0.75rem auto 1.5rem auto;">
+          Custom CSV dataset uploads, live evaluation metrics dashboard (Accuracy, Precision, Recall, F1-Score), and one-click model retraining will be delivered in Phase 2.
+        </p>
+        <div style="display: inline-flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; font-size: 0.85rem; color: var(--text-secondary);">
+          <span class="chip"><i class="fa-solid fa-check" style="color: var(--nonclickbait-green);"></i> Baseline Model Active</span>
+          <span class="chip"><i class="fa-solid fa-hourglass-half"></i> Retraining UI: Phase 2</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY LOG (Phase 2 Placeholder) -->
+    <section id="tab-history" class="tab-content">
+      <div class="glass-panel" style="padding: 3.5rem 2rem; text-align: center; max-width: 720px; margin: 2rem auto;">
+        <div class="brand-icon" style="width: 64px; height: 64px; font-size: 1.8rem; margin: 0 auto 1rem auto;">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <span class="chip" style="border-color: var(--accent-cyan); color: var(--accent-cyan); margin-bottom: 1rem;">Coming Soon — Phase 2</span>
+        <h2 class="section-title" style="margin-top: 0.5rem;">Detection History Log</h2>
+        <p class="section-subtitle" style="max-width: 520px; margin: 0.75rem auto 1.5rem auto;">
+          Predictions are currently being recorded to SQLite in the backend. Searchable and filterable history tables will be exposed in the Phase 2 UI update.
+        </p>
+        <div style="display: inline-flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; font-size: 0.85rem; color: var(--text-secondary);">
+          <span class="chip"><i class="fa-solid fa-check" style="color: var(--nonclickbait-green);"></i> SQLite Logging Active</span>
+          <span class="chip"><i class="fa-solid fa-hourglass-half"></i> History Table & Filters: Phase 2</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
